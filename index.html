@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>🎮 心谱·求助匹配挑战 | 心理咨询对象游戏</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- 柔和字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e9f2f5 0%, #dae6ec 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px;
+            color: #1a3346;
+        }
+
+        .game-wrapper {
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 48px;
+            box-shadow: 0 20px 40px -8px rgba(9, 40, 60, 0.15);
+            padding: 28px 24px 32px;
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        /* 头部区域 */
+        .game-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .title-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .title-section i {
+            font-size: 2.4rem;
+            color: #2c6e8f;
+            background: #e3f0f7;
+            padding: 10px;
+            border-radius: 24px;
+        }
+
+        h1 {
+            font-weight: 650;
+            font-size: 1.9rem;
+            letter-spacing: -0.3px;
+            color: #11384f;
+        }
+
+        .score-board {
+            background: #1b4b66;
+            padding: 10px 22px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.3rem;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-board i {
+            color: #ffd966;
+        }
+
+        .myth-tag {
+            background: #f7e3c0;
+            color: #3e2e1b;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        /* 游戏主卡 — 案例区 */
+        .case-card {
+            background: #ffffffdd;
+            backdrop-filter: blur(4px);
+            border-radius: 36px;
+            padding: 30px 28px;
+            margin: 10px 0 24px;
+            box-shadow: 0 10px 18px -8px rgba(18, 60, 80, 0.08);
+            border: 1px solid #ffffff;
+        }
+
+        .case-header {
+            display: flex;
+            justify-content: space-between;
+            color: #26648b;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .case-text {
+            font-size: 1.4rem;
+            font-weight: 550;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            color: #0a293d;
+        }
+
+        .case-context {
+            color: #4a6579;
+            font-size: 1rem;
+            border-left: 4px solid #5f9ea0;
+            padding-left: 18px;
+            margin-top: 8px;
+        }
+
+        /* 选项按钮区 */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin: 28px 0 18px;
+        }
+
+        .option-btn {
+            background: #f6fafd;
+            border: 2px solid #cbdde6;
+            border-radius: 48px;
+            padding: 18px 6px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #1e445b;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(4px);
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .option-btn i {
+            font-size: 1.6rem;
+            color: #3b7895;
+        }
+
+        .option-btn:hover {
+            background: #e3f0f8;
+            border-color: #6ea6c7;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.disabled-true, .option-btn:disabled {
+            opacity: 0.7;
+            pointer-events: none;
+            filter: grayscale(0.2);
+        }
+
+        .option-btn.correct-highlight {
+            border: 3px solid #2e8b57;
+            background: #e3f5e9;
+        }
+
+        .option-btn.wrong-highlight {
+            border: 3px solid #b15a5a;
+            background: #f9e6e6;
+        }
+
+        /* 反馈区域 */
+        .feedback-area {
+            background: #eef4f9;
+            border-radius: 28px;
+            padding: 18px 22px;
+            margin: 15px 0 25px;
+            border-left: 8px solid #3a7ca5;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .feedback-icon {
+            font-size: 2rem;
+            color: #1d5b7a;
+        }
+
+        .feedback-content {
+            flex:1;
+        }
+
+        .feedback-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+
+        .feedback-desc {
+            color: #1e405b;
+            line-height: 1.5;
+        }
+
+        .next-area {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-next {
+            background: #1d5b7a;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 14px 36px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 16px -6px #1d5b7a60;
+            transition: 0.15s;
+            border: 1px solid #ffffff40;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-next:hover {
+            background: #124257;
+            transform: scale(1.02);
+        }
+
+        .btn-next:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            background: #7f9aab;
+        }
+
+        .restart-btn {
+            background: transparent;
+            border: 1.5px solid #3a7ca5;
+            color: #1d5b7a;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .restart-btn:hover {
+            background: #3a7ca5;
+            color: white;
+        }
+
+        /* 连续谱参考区 (可交互卡片) */
+        .spectrum-section {
+            margin-top: 30px;
+            border-top: 2px dashed #acc4d1;
+            padding-top: 26px;
+        }
+
+        .section-label {
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #1e4a67;
+        }
+
+        .spectrum-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 12px;
+        }
+
+        .mini-card {
+            background: rgba(255,255,255,0.5);
+            border-radius: 24px;
+            padding: 14px 8px;
+            text-align: center;
+            backdrop-filter: blur(4px);
+            border: 1px solid #ffffffb0;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .mini-card i { font-size: 1.8rem; margin-bottom: 6px; }
+        .mini-card .tag { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 20px; background: #e0ebf2; }
+        .mini-card.active-ref { border: 2px solid #2c6e8f; background: #f3faff; }
+
+        .spectrum-bar-sm {
+            height: 10px;
+            background: #cddce5;
+            border-radius: 20px;
+            display: flex;
+            margin: 16px 0 8px;
+        }
+        .bar-sm { height: 100%; }
+        .bar1 { background: #2e8b57; flex:1; border-radius: 20px 0 0 20px; }
+        .bar2 { background: #ca9f3b; flex:1; }
+        .bar3 { background: #c96e3c; flex:1; }
+        .bar4 { background: #b54a4a; flex:1; border-radius: 0 20px 20px 0; }
+
+        .footnote {
+            margin-top: 24px;
+            font-size: 0.85rem;
+            color: #456277;
+            text-align: right;
+        }
+
+        @media (max-width: 700px) {
+            .game-wrapper { padding: 20px 16px; }
+            h1 { font-size: 1.6rem; }
+            .options-grid { grid-template-columns: repeat(2,1fr); }
+            .case-text { font-size: 1.2rem; }
+            .spectrum-mini-grid { grid-template-columns: repeat(2,1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-wrapper">
+    <!-- 头部 -->
+    <div class="game-header">
+        <div class="title-section">
+            <i class="fas fa-gamepad"></i>
+            <div>
+                <h1>求助匹配·挑战</h1>
+                <div style="display: flex; gap: 8px; margin-top: 4px;">
+                    <span class="myth-tag"><i class="fas fa-shield-heart"></i> 心理咨询 ≠ 精神病</span>
+                    <span class="myth-tag"><i class="fas fa-users"></i> 服务心理不健康人群</span>
+                </div>
+            </div>
+        </div>
+        <div class="score-board">
+            <i class="fas fa-star"></i>
+            <span id="scoreDisplay">0</span>
+        </div>
+    </div>
+
+    <!-- 游戏主卡：案例 -->
+    <div class="case-card">
+        <div class="case-header">
+            <span><i class="fas fa-clipboard-question"></i> 案例 #<span id="caseIndex">1</span>/<span id="totalCases">8</span></span>
+            <span><i class="fas fa-lightbulb"></i> 点击选择最匹配的类型</span>
+        </div>
+        <div class="case-text" id="caseDescription">
+            加载案例中...
+        </div>
+        <div class="case-context" id="caseHint">
+            <!-- 可显示额外提示，如时间、表现等 -->
+        </div>
+    </div>
+
+    <!-- 四个选项按钮 -->
+    <div class="options-grid" id="optionsContainer">
+        <button class="option-btn" data-opt="healthy" id="optHealthy">
+            <i class="fas fa-smile"></i> 心理健康
+            <span style="font-size:0.75rem; opacity:0.8;">适应良好</span>
+        </button>
+        <button class="option-btn" data-opt="mild" id="optMild">
+            <i class="fas fa-frown-open"></i> 一般心理问题
+            <span style="font-size:0.75rem; opacity:0.8;">心理不健康</span>
+        </button>
+        <button class="option-btn" data-opt="severe" id="optSevere">
+            <i class="fas fa-tired"></i> 严重心理问题
+            <span style="font-size:0.75rem; opacity:0.8;">心理不健康</span>
+        </button>
+        <button class="option-btn" data-opt="abnormal" id="optAbnormal">
+            <i class="fas fa-head-side-medical"></i> 心理异常
+            <span style="font-size:0.75rem; opacity:0.8;">精神病性</span>
+        </button>
+    </div>
+
+    <!-- 反馈区域 -->
+    <div class="feedback-area" id="feedbackArea" style="display: none;">
+        <div class="feedback-icon" id="feedbackIcon"><i class="fas fa-check-circle"></i></div>
+        <div class="feedback-content">
+            <div class="feedback-title" id="feedbackTitle">回答正确！</div>
+            <div class="feedback-desc" id="feedbackDesc"></div>
+        </div>
+    </div>
+
+    <!-- 下一题 & 重玩 -->
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="restart-btn" id="restartBtn"><i class="fas fa-undo-alt"></i> 重玩</button>
+        <div class="next-area">
+            <button class="btn-next" id="nextBtn" disabled><span>下一题</span> <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <!-- 连续谱学习区 (参考) -->
+    <div class="spectrum-section">
+        <div class="section-label">
+            <i class="fas fa-chart-line"></i> 心理连续谱 · 参考模型
+            <span style="margin-left:auto; font-size:0.85rem; background:#d9e6f0; padding:4px 14px; border-radius:30px;">点击卡片查看说明</span>
+        </div>
+        <div class="spectrum-bar-sm">
+            <div class="bar-sm bar1"></div><div class="bar-sm bar2"></div><div class="bar-sm bar3"></div><div class="bar-sm bar4"></div>
+        </div>
+        <div class="spectrum-mini-grid">
+            <div class="mini-card" data-ref="healthy">
+                <i class="fas fa-smile-wink" style="color:#2e8b57;"></i>
+                <div><strong>心理健康</strong></div>
+                <span class="tag">发展性咨询</span>
+            </div>
+            <div class="mini-card active-ref" data-ref="mild">
+                <i class="fas fa-frown" style="color:#b68b40;"></i>
+                <div><strong>一般心理问题</strong></div>
+                <span class="tag">⭐ 最佳咨询对象</span>
+            </div>
+            <div class="mini-card" data-ref="severe">
+                <i class="fas fa-tired" style="color:#c05a3a;"></i>
+                <div><strong>严重心理问题</strong></div>
+                <span class="tag">咨询+评估</span>
+            </div>
+            <div class="mini-card" data-ref="abnormal">
+                <i class="fas fa-hospital-user" style="color:#a53f3f;"></i>
+                <div><strong>心理异常</strong></div>
+                <span class="tag">精神科为主</span>
+            </div>
+        </div>
+        <div id="refDetailBox" style="margin-top: 16px; background: #e6f0f6; border-radius: 20px; padding: 14px 18px; font-size:0.95rem;">
+            <i class="fas fa-info-circle"></i> 点击上方卡片，查看专业说明。
+        </div>
+    </div>
+
+    <div class="footnote">
+        <i class="fas fa-book-open"></i> 基于临床心理学“正常/异常连续谱” · 破除污名化
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        // ---------- 案例库 (专业设定) ----------
+        const questions = [
+            { 
+                desc: "小李，25岁，最近失恋，情绪低落、偶尔失眠，持续三周。仍能正常工作，和朋友交流，但想起前任会难过。",
+                hint: "持续时间<2个月，未泛化，社会功能轻微影响",
+                type: "mild",
+                explanation: "属于一般心理问题（心理正常但不健康）。由现实刺激引发，时间短，未泛化。非常适合心理咨询。"
+            },
+            { 
+                desc: "张女士，34岁，近两个月总觉得同事在背后议论她，认为有人故意针对，但同事否认。她开始回避办公室，工作效率下降。",
+                hint: "存在关系妄想倾向，社会功能受损，需评估",
+                type: "abnormal",
+                explanation: "出现疑似被害/关系妄想，可能属于心理异常（精神病性范畴）。应首先到精神科就诊，心理咨询作为辅助。"
+            },
+            { 
+                desc: "王同学，高三，因学业压力大，近三个月持续焦虑、失眠，上课注意力不集中，不想去学校，对以前喜欢的事情也提不起兴趣。",
+                hint: "持续时间>2个月，情绪泛化，社会功能明显受损",
+                type: "severe",
+                explanation: "严重心理问题（心理正常中的不健康）。持续时间较长、泛化。强烈建议心理咨询，必要时结合医学评估。"
+            },
+            { 
+                desc: "赵先生，40岁，生活工作稳定，情绪平稳，人际关系良好。近期想通过心理咨询更好地认识自己，提升幸福感。",
+                hint: "无明显困扰，主动成长需求",
+                type: "healthy",
+                explanation: "心理健康状态。可以做发展性心理咨询，但并非因问题而求助。不属于‘心理不健康’范畴。"
+            },
+            { 
+                desc: "小刘，22岁，因考研失败，近一个月情绪非常糟糕，觉得人生无望，但还能和朋友倾诉，偶尔去图书馆。",
+                hint: "现实因素，一月内，无泛化",
+                type: "mild",
+                explanation: "一般心理问题。现实挫败引发，时间较短。心理咨询可有效疏导情绪，防止加重。"
+            },
+            { 
+                desc: "陈阿姨，55岁，半年来经常听到有人骂她（实际无人），坚信邻居在监视她，不愿出门，个人卫生变差。",
+                hint: "幻觉、妄想明显，自知力缺乏",
+                type: "abnormal",
+                explanation: "典型精神病性症状（幻听、被害妄想）。属于心理异常，必须由精神科医生介入，咨询为康复辅助。"
+            },
+            { 
+                desc: "周女士，因工作变动，最近两个月持续紧张，失眠，对很多事情都担心，甚至影响到与家人相处。",
+                hint: "持续时间2个月，有泛化，功能受损",
+                type: "severe",
+                explanation: "严重心理问题。情绪反应已泛化，持续时间较长。心理咨询为核心手段，建议尽快寻求专业帮助。"
+            },
+            { 
+                desc: "大学生小林，刚入学有些不适应，偶尔想家，但积极参加社团，成绩良好，睡眠正常。",
+                hint: "轻微适应问题，整体功能良好",
+                type: "healthy",
+                explanation: "心理健康状态，适应期正常反应。可以通过朋辈支持或发展性咨询提升适应力。"
+            }
+        ];
+
+        // ---------- 游戏状态 ----------
+        let currentIndex = 0;            // 0-based
+        let score = 0;
+        let answered = false;           // 是否已作答本题
+        let correctAnswerForCurrent = '';
+        const totalQ = questions.length;
+
+        // DOM 元素
+        const caseDesc = document.getElementById('caseDescription');
+        const caseHint = document.getElementById('caseHint');
+        const caseIndexSpan = document.getElementById('caseIndex');
+        const totalCasesSpan = document.getElementById('totalCases');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const feedbackArea = document.getElementById('feedbackArea');
+        const feedbackTitle = document.getElementById('feedbackTitle');
+        const feedbackDesc = document.getElementById('feedbackDesc');
+        const feedbackIcon = document.getElementById('feedbackIcon');
+
+        const optionBtns = document.querySelectorAll('.option-btn');
+        const optHealthy = document.getElementById('optHealthy');
+        const optMild = document.getElementById('optMild');
+        const optSevere = document.getElementById('optSevere');
+        const optAbnormal = document.getElementById('optAbnormal');
+
+        // 参考卡片
+        const refCards = document.querySelectorAll('.mini-card');
+        const refDetailBox = document.getElementById('refDetailBox');
+
+        // 参考说明映射
+        const refDetails = {
+            healthy: '<i class="fas fa-smile"></i> <strong>心理健康</strong> — 适应良好，情绪稳定。可进行发展性/成长性咨询，非必须。',
+            mild: '<i class="fas fa-heart" style="color:#b34141;"></i> <strong>一般心理问题</strong> — 现实因素，短时，未泛化。<strong>最适合心理咨询</strong>，效果显著。',
+            severe: '<i class="fas fa-hand-holding-heart"></i> <strong>严重心理问题</strong> — 强烈刺激，泛化，社会功能受损。推荐心理咨询+专业评估。',
+            abnormal: '<i class="fas fa-user-md"></i> <strong>心理异常</strong> — 精神病性症状。首先精神科治疗，咨询辅助。并非心理咨询主要对象。'
+        };
+
+        // ---------- 辅助函数 ----------
+        function loadQuestion(index) {
+            const q = questions[index];
+            caseDesc.textContent = q.desc;
+            caseHint.textContent = `📋 ${q.hint}`;
+            caseIndexSpan.textContent = index + 1;
+            totalCasesSpan.textContent = totalQ;
+            correctAnswerForCurrent = q.type;
+            
+            // 重置回答状态
+            answered = false;
+            // 启用所有选项按钮，移除样式
+            optionBtns.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('correct-highlight', 'wrong-highlight');
+            });
+            // 隐藏反馈区
+            feedbackArea.style.display = 'none';
+            // 禁用下一题
+            nextBtn.disabled = true;
+        }
+
+        // 更新得分显示
+        function updateScoreUI() {
+            scoreDisplay.textContent = score;
+        }
+
+        // 处理选项点击
+        function handleOptionClick(selectedType) {
+            if (answered) return;          // 已经回答过
+            if (!correctAnswerForCurrent) return;
+
+            const isCorrect = (selectedType === correctAnswerForCurrent);
+            const q = questions[currentIndex];
+            
+            // 高亮正确/错误
+            optionBtns.forEach(btn => {
+                btn.disabled = true;   // 禁止再次点击
+                const opt = btn.dataset.opt;
+                if (opt === correctAnswerForCurrent) {
+                    btn.classList.add('correct-highlight');
+                } else if (opt === selectedType && !isCorrect) {
+                    btn.classList.add('wrong-highlight');
+                }
+            });
+
+            // 计分 (答对加10分)
+            if (isCorrect) {
+                score += 10;
+                updateScoreUI();
+                feedbackTitle.textContent = '✅ 回答正确！ +10';
+                feedbackIcon.innerHTML = '<i class="fas fa-check-circle" style="color:#2e8b57;"></i>';
+            } else {
+                feedbackTitle.textContent = '❌ 回答有误，再学习一下';
+                feedbackIcon.innerHTML = '<i class="fas fa-times-circle" style="color:#b15252;"></i>';
+            }
+
+            // 构造反馈说明 (结合心理咨询适宜性)
+            let typeName = '';
+            if (q.type === 'healthy') typeName = '心理健康';
+            else if (q.type === 'mild') typeName = '一般心理问题';
+            else if (q.type === 'severe') typeName = '严重心理问题';
+            else typeName = '心理异常';
+            
+            let consultAdvice = '';
+            if (q.type === 'mild') consultAdvice = '⭐ 心理咨询的核心服务对象，非常推荐咨询。';
+            else if (q.type === 'severe') consultAdvice = '🛡️ 强烈推荐心理咨询，可能需结合医学评估。';
+            else if (q.type === 'healthy') consultAdvice = '🌱 可进行发展性咨询，非必须。';
+            else consultAdvice = '🏥 首先寻求精神科医生，心理咨询作为辅助康复。';
+
+            const correctDisplay = `正确答案：${typeName}。${q.explanation}`;
+            
+            feedbackDesc.innerHTML = `${correctDisplay}<br><span style="display:inline-block; margin-top: 10px; background: #f4e9d8; padding: 6px 14px; border-radius: 30px;">${consultAdvice}</span>`;
+            
+            feedbackArea.style.display = 'flex';
+            answered = true;
+            nextBtn.disabled = false;   // 可以下一题
+        }
+
+        // 下一题
+        function goToNextQuestion() {
+            if (!answered) return;
+            let nextIndex = currentIndex + 1;
+            if (nextIndex >= totalQ) {
+                // 通关，显示祝贺并循环回第一题或显示完成？
+                if (confirm(`🎉 恭喜你完成所有案例！总分: ${score}/${totalQ*10}。是否重新开始？`)) {
+                    resetGame();
+                } else {
+                    // 循环到第一题继续挑战
+                    nextIndex = 0;
+                    currentIndex = 0;
+                    loadQuestion(currentIndex);
+                }
+                return;
+            }
+            currentIndex = nextIndex;
+            loadQuestion(currentIndex);
+        }
+
+        // 重置游戏
+        function resetGame() {
+            currentIndex = 0;
+            score = 0;
+            updateScoreUI();
+            loadQuestion(currentIndex);
+            answered = false;
+            nextBtn.disabled = true;
+            feedbackArea.style.display = 'none';
+            optionBtns.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('correct-highlight', 'wrong-highlight');
+            });
+        }
+
+        // ---------- 绑定事件 ----------
+        optHealthy.addEventListener('click', () => handleOptionClick('healthy'));
+        optMild.addEventListener('click', () => handleOptionClick('mild'));
+        optSevere.addEventListener('click', () => handleOptionClick('severe'));
+        optAbnormal.addEventListener('click', () => handleOptionClick('abnormal'));
+
+        nextBtn.addEventListener('click', goToNextQuestion);
+        restartBtn.addEventListener('click', resetGame);
+
+        // 参考卡片交互 (仅展示说明，不影响游戏)
+        refCards.forEach(card => {
+            card.addEventListener('click', function() {
+                const ref = this.dataset.ref;
+                if (ref && refDetails[ref]) {
+                    refDetailBox.innerHTML = refDetails[ref];
+                }
+                // 高亮当前参考卡片
+                refCards.forEach(c => c.classList.remove('active-ref'));
+                this.classList.add('active-ref');
+            });
+        });
+
+        // 默认激活 mild 参考卡片 (因为最重要)
+        // 初始化
+        totalCasesSpan.textContent = totalQ;
+        loadQuestion(0);
+        updateScoreUI();
+        // 默认展示mild参考说明
+        refDetailBox.innerHTML = refDetails.mild;
+
+        // 键盘或额外优化
+        // 若连续谱色条点击也可切换参考，但不必太复杂
+
+        // 额外: 如果玩家点击下一题前修改答案？ 已禁用。
+
+        // 对于误解破除，游戏下方已包含。
+        // 完成!
+    })();
+</script>
+</body>
+</html>
